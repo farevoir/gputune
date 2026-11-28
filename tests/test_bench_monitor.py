@@ -75,6 +75,14 @@ def test_summarize_no_load():
     assert monitor.summarize([_s("3", "800", "40")]) is None
 
 
+def test_cli_without_arguments_prints_usage(capsys):
+    from gputune import cli
+
+    cli.main([])
+    out = capsys.readouterr().out
+    assert "usage: gputune" in out and "info" in out
+
+
 def test_apply_script_rendering():
     script = render_apply_script(
         Path(r"C:\tmp\staged.cfg"), Path(r"C:\AB\Profiles\x.cfg"), Path(r"C:\AB\MSIAfterburner.exe"), 4, Path(r"C:\tmp\l.log")

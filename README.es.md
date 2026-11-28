@@ -35,7 +35,21 @@ perfil eficiente para el día a día a ~255 W.
 
 ## Instalación
 
-Requisitos: Windows, GPU NVIDIA, MSI Afterburner 4.6.6, Python 3.10+.
+Requisitos: Windows, GPU NVIDIA y MSI Afterburner 4.6.6.
+
+### Descarga (recomendado)
+
+1. Descarga `gputune.exe` de la [última versión](https://github.com/farevoir/gputune/releases/latest).
+   No hace falta Python.
+2. Ponlo en una carpeta, haz clic en la barra de direcciones del Explorador, escribe `powershell`
+   y pulsa Enter.
+3. Ejecuta `.\gputune.exe info`.
+
+El ejecutable no está firmado, así que Windows SmartScreen puede avisar la primera vez
+(*Más información → Ejecutar de todas formas*). Cada versión incluye `gputune.exe.sha256` para
+verificar la descarga: `Get-FileHash .\gputune.exe`.
+
+### Desde el código (Python 3.10+)
 
 ```powershell
 git clone https://github.com/farevoir/gputune

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gputune"
-version = "0.1.0"
-description = "Undervolt y overclock guiados para GPUs NVIDIA con MSI Afterburner"
+version = "0.2.0"
+description = "Guided, evidence-based undervolting and overclocking for NVIDIA GPUs with MSI Afterburner"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -13,6 +13,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+build = ["pyinstaller>=6"]
 
 [project.scripts]
 gputune = "gputune.cli:main"
