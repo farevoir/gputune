@@ -38,7 +38,20 @@ efficient daily profile at ~255 W. Details in [`docs/fundamentals.md`](docs/fund
 
 ## Install
 
-Requirements: Windows, an NVIDIA GPU, MSI Afterburner 4.6.6, Python 3.10+.
+Requirements: Windows, an NVIDIA GPU and MSI Afterburner 4.6.6.
+
+### Download (recommended)
+
+1. Download `gputune.exe` from the [latest release](https://github.com/farevoir/gputune/releases/latest).
+   No Python needed.
+2. Put it in a folder, click the Explorer address bar, type `powershell` and press Enter.
+3. Run `.\gputune.exe info`.
+
+The executable is not code-signed, so Windows SmartScreen may warn the first time
+(*More info → Run anyway*). Each release ships a `gputune.exe.sha256` checksum so you can verify
+the download: `Get-FileHash .\gputune.exe`.
+
+### From source (Python 3.10+)
 
 ```powershell
 git clone https://github.com/farevoir/gputune
@@ -86,7 +99,11 @@ Next steps: [`ROADMAP.md`](ROADMAP.md).
 
 ```powershell
 .\.venv\Scripts\python -m pytest
+.\.venv\Scripts\pip install -e ".[build]"; .\packaging\build_exe.ps1   # builds dist\gputune.exe
 ```
+
+Releases: bump the version in `pyproject.toml` and `src/gputune/__init__.py`, then push a tag
+`vX.Y.Z`; the `release` workflow builds the executable and publishes it.
 
 ## License
 

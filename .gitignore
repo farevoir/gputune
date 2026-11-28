@@ -5,3 +5,4 @@ __pycache__/
 build/
 dist/
 *.csv
+build_log.txt

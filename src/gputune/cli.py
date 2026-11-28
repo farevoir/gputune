@@ -185,6 +185,37 @@ def cmd_compare(args) -> None:
         print(f"Warning: {w}")
 
 
+DOUBLE_CLICK_GUIDE = """
+gputune is a command-line tool: it runs inside a terminal, not by double-clicking.
+
+  1. Open the folder that contains gputune.exe in File Explorer.
+  2. Click the address bar, type  powershell  and press Enter.
+  3. Run, for example:
+       .\\gputune.exe info        (see your Afterburner profiles)
+       .\\gputune.exe --help      (all commands)
+
+New to undervolting? Read the guide first:
+  https://github.com/farevoir/gputune/blob/main/docs/fundamentals.md
+"""
+
+
+def launched_by_double_click() -> bool:
+    """True when the console belongs only to this program (opened from Explorer).
+
+    A terminal adds its own process to the console; a PyInstaller one-file build adds a
+    bootloader process, so it is allowed one more.
+    """
+    try:
+        import ctypes
+
+        buf = (ctypes.c_uint * 4)()
+        count = ctypes.windll.kernel32.GetConsoleProcessList(buf, 4)
+    except (AttributeError, OSError):
+        return False
+    own = 2 if getattr(sys, "frozen", False) else 1
+    return 0 < count <= own
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="gputune", description=__doc__)
     p.add_argument("--version", action="version", version=__version__)
@@ -236,6 +267,15 @@ def main(argv: list[str] | None = None) -> None:
     c.add_argument("--b", type=float, nargs="+", required=True, help="scores of profile B")
     c.add_argument("--noise", type=float, default=bench.DEFAULT_NOISE_PCT, help="assumed run-to-run noise (%%)")
     c.set_defaults(func=cmd_compare)
+
+    if (sys.argv[1:] if argv is None else argv) == []:
+        p.print_usage()
+        if launched_by_double_click():
+            print(DOUBLE_CLICK_GUIDE)
+            input("Press Enter to close...")
+        else:
+            print("Run 'gputune --help' to see every command.")
+        return
 
     args = p.parse_args(argv)
     args.func(args)
