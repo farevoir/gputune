@@ -1,5 +1,7 @@
 # gputune
 
+[![tests](https://github.com/farevoir/gputune/actions/workflows/tests.yml/badge.svg)](https://github.com/farevoir/gputune/actions/workflows/tests.yml)
+
 **Guided, evidence-based undervolting and overclocking for NVIDIA GPUs on Windows**, on top of MSI Afterburner.
 
 *[Leer en español](README.es.md)*

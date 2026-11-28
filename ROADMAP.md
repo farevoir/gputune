@@ -15,8 +15,8 @@ driver-reset detection, statistical comparison, Claude Code skill, fundamentals 
   HWiNFO's shared memory (`Global\HWiNFO_SENS_SM2`; in the free version it expires every 12 h).
   References: [reimplemented header](https://gist.github.com/namazso/0c37be5a53863954c8c8279f66cfb1cc),
   [Go reader](https://beta.pkg.go.dev/github.com/MatthiasKunnen/hwinfo-go/pkg/hwinfoshmem).
-- **Driver throttle reasons** (`nvidia-smi -q -d PERFORMANCE`: SW Power Cap, Thermal) in the
-  `monitor` summary, on top of the power heuristic.
+- ~~**Driver throttle reasons** in the `monitor` summary~~ ✅ `clocks_event_reasons.*` (SW Power Cap,
+  thermal slowdown) now decide the limiter; the power-draw heuristic is the fallback.
 - **Run history** (CSV/JSON per profile) so `compare` uses every saved run.
 
 ## v0.3: safer
