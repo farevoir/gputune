@@ -23,8 +23,9 @@ driver-reset detection, statistical comparison, Claude Code skill, fundamentals 
 
 - **Watchdog with rollback**: during a test, if a driver reset (TDR) appears, automatically apply
   the factory profile.
-- **Per-model starting points** (`data/gpus/*.json`) with sources, e.g. 5070 Ti: 0.935 V at ~2955 MHz
-  ([Esports Tales](https://esportstales.com/tech-tips/how-to-undervolt-the-5070-ti-with-msi-afterburner)).
+- ✅ v0.3.0: **`gputune guide`**, a deterministic step-by-step assistant (no AI needed) with a tested
+  rules engine (`rules.py`) and per-model starting points (`gpudb.py`, RTX 5070 Ti + generic defaults).
+- **More models in `gpudb.py`**, each with a source or contributed measurements.
 - Atomic write and post-apply check: re-read the `.cfg` after Afterburner relaunches.
 
 ## v0.4: Afterburner-free backend (NVML)

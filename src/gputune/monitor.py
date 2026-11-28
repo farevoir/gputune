@@ -81,6 +81,15 @@ class LoadSummary:
     from_driver: bool = False
 
     @property
+    def limiter_kind(self) -> str:
+        """'power', 'temperature' or 'curve' (the rules engine's vocabulary)."""
+        if self.power_limited_pct >= 30:
+            return "power"
+        if self.thermal_limited_pct >= 30:
+            return "temperature"
+        return "curve"
+
+    @property
     def limiter(self) -> str:
         """What holds the clock back under load, in plain words."""
         if self.power_limited_pct >= 30:

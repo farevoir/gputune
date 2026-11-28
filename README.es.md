@@ -41,9 +41,10 @@ Requisitos: Windows, GPU NVIDIA y MSI Afterburner 4.6.6.
 
 1. Descarga `gputune.exe` de la [última versión](https://github.com/farevoir/gputune/releases/latest).
    No hace falta Python.
-2. Ponlo en una carpeta, haz clic en la barra de direcciones del Explorador, escribe `powershell`
-   y pulsa Enter.
-3. Ejecuta `.\gputune.exe info`.
+2. **Haz doble clic.** Se abre el asistente paso a paso (ver abajo), que recuerda dónde te quedaste.
+
+Para los demás comandos, abre una terminal en esa carpeta (clic en la barra de direcciones del
+Explorador, escribe `powershell`, Enter) y ejecuta `.\gputune.exe --help`.
 
 El ejecutable no está firmado, así que Windows SmartScreen puede avisar la primera vez
 (*Más información → Ejecutar de todas formas*). Cada versión incluye `gputune.exe.sha256` para
@@ -59,7 +60,29 @@ python -m venv .venv
 .\.venv\Scripts\gputune --help
 ```
 
-## Uso
+## El asistente: ajustar sin ser experto (y sin IA)
+
+```powershell
+gputune guide        # o simplemente doble clic en gputune.exe
+```
+
+Tú corres el benchmark y las pruebas de estabilidad; el asistente hace el resto, paso a paso:
+
+1. **Reconoce** tu GPU, Afterburner y perfiles, y elige los puntos de partida de tu modelo.
+2. **Línea base**: registra la GPU mientras corres un benchmark y te pide 3 puntuaciones.
+3. **Un cambio a la vez**: propone un solo cambio y te dice *por qué*, según lo que midió
+   ("tu tarjeta llega a su límite de 293 W, así que más MHz al mismo voltaje puede ayudar").
+   Tú confirmas y lo aplica con copia de seguridad.
+4. **Mide**: 3 puntuaciones más; el cambio se queda solo si la mejora es **real**, no ruido.
+   Un cierre o reinicio del driver vuelve atrás solo.
+5. **Se detiene solo** cuando los últimos pasos ya no dan mejoras medibles.
+6. **Lista de estabilidad** (VRAM, carga 3D, juego); si algo falla, retrocede a valores más seguros.
+
+Cada regla es determinista y tiene tests (`src/gputune/rules.py`), y cada explicación apunta a
+[`docs/fundamentals.md`](docs/fundamentals.md). Puedes cerrarlo cuando quieras: el progreso se guarda.
+Los mensajes del asistente están en inglés por ahora.
+
+## Todos los comandos
 
 ```powershell
 gputune info                                   # resumen de todos los perfiles
