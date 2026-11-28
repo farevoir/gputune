@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 from gputune import bench, monitor
 from gputune.apply import render_apply_script

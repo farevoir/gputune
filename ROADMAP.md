@@ -37,7 +37,7 @@ Afterburner profiles), [open-gpu-kernel-modules discussion](https://github.com/N
 
 ## Later
 
-- ~~Single executable (PyInstaller) for users without Python~~ ✅ v0.2.0: `gputune.exe` on every release.
+- ~~Single executable (PyInstaller) for users without Python~~ ✅ v0.2.1: `gputune.exe` on every release.
 - Code-sign the executable to avoid SmartScreen warnings.
 - Localized CLI messages (Spanish first).
 - Automatic curve sweep for best FPS per watt, like PenguinBurner.
