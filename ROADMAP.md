@@ -1,4 +1,4 @@
-﻿# Roadmap
+# Roadmap
 
 Guiding goal: a regular user can tune their GPU safely, and every recommendation is grounded in a
 measurement or a source.
