@@ -167,8 +167,10 @@ def cmd_monitor(args) -> None:
         print(f"  memory {summary.mem_clock:.0f} MHz")
         print(f"  mean power {summary.power_mean:.0f} W of {summary.power_limit:.0f} W "
               f"({summary.power_limited_pct:.0f} % of the time at the limit)")
-        print(f"  max temperature {summary.temp_max:.0f} C")
-        print(f"  limiter: {summary.limiter}")
+        print(f"  max temperature {summary.temp_max:.0f} C"
+              + (f" ({summary.thermal_limited_pct:.0f} % of the time in thermal slowdown)" if summary.from_driver else ""))
+        print(f"  limiter: {summary.limiter}"
+              + ("  [from driver clock event reasons]" if summary.from_driver else "  [estimated from power draw]"))
     resets = monitor.driver_resets(start)
     print(f"\nDriver resets while logging: {len(resets) or 'none'}")
     for r in resets:

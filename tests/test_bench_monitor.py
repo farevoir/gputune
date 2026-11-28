@@ -43,6 +43,34 @@ def test_summarize_not_power_limited():
     assert "curve" in s.limiter
 
 
+def _r(sample, power="Not Active", thermal="Not Active"):
+    sample = dict(sample)
+    sample[monitor.POWER_REASON] = power
+    sample["clocks_event_reasons.sw_thermal_slowdown"] = thermal
+    sample["clocks_event_reasons.hw_slowdown"] = "Not Active"
+    return sample
+
+
+def test_summarize_driver_power_cap_overrides_heuristic():
+    # Draw below 97 % of the limit, but the driver says SW Power Cap is active
+    s = monitor.summarize([_r(_s("99", "2767", "280"), power="Active")] * 3)
+    assert s.from_driver
+    assert s.power_limited_pct == 100
+    assert "power" in s.limiter
+
+
+def test_summarize_driver_thermal():
+    s = monitor.summarize([_r(_s("99", "2900", "250"), thermal="Active")] * 2 + [_r(_s("99", "2900", "250"))])
+    assert s.thermal_limited_pct > 60
+    assert "temperature" in s.limiter
+
+
+def test_summarize_driver_curve_limited():
+    s = monitor.summarize([_r(_s("100", "2955", "275"))] * 3)
+    assert s.from_driver and s.power_limited_pct == 0
+    assert "curve" in s.limiter
+
+
 def test_summarize_no_load():
     assert monitor.summarize([_s("3", "800", "40")]) is None
 
