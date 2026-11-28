@@ -9,6 +9,9 @@ The user runs benchmarks and stability tests; you prepare, apply, measure and de
 usually not an expert: explain each change in one or two plain sentences and ground every
 recommendation in a measurement from their card or a source in `docs/fundamentals.md`.
 
+The same steps run without an agent as `gputune guide` (rules in `src/gputune/rules.py`); point users
+there when they want to continue on their own, and keep your decisions consistent with those rules.
+
 Three words guide the whole process:
 
 - **Baseline**: scores and a log of the current state before anything changes.

@@ -7,7 +7,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from . import __version__, apply, bench, curve, monitor
+from . import __version__, apply, bench, curve, monitor, staging
 from .afterburner import CfgFile, find_gpu_cfgs, normalize_section
 
 
@@ -74,30 +74,20 @@ def cmd_build(args) -> None:
     cfg = CfgFile.load(path)
     target = normalize_section(args.to)
     template = normalize_section(args.template) if args.template else None
-    stock_section, stock = _stock(cfg)
-    flat_base = curve.detect_flat_base(cfg, stock) if args.cap else None
-    if args.cap and flat_base is None:
+    if args.cap and curve.find_stock_section(cfg) and \
+            curve.detect_flat_base(cfg, cfg.curve(curve.find_stock_section(cfg))) is None:
         print("Warning: no Afterburner-flattened points found in the file; using negative offsets "
               "over the factory base (format NOT verified on RTX 50).", file=sys.stderr)
-    new = curve.build_curve(stock, args.offset, args.cap, flat_base)
-    errors = curve.validate(new, stock, args.max_offset, args.max_mhz)
-    if errors:
-        print("The curve is NOT safe; nothing was written:", file=sys.stderr)
-        for e in errors[:10]:
-            print(f"  - {e}", file=sys.stderr)
+    try:
+        staged = staging.stage(cfg, target, args.offset, args.cap, args.mem, template,
+                               args.max_offset, args.max_mhz)
+    except staging.StageError as e:
+        print("The curve is NOT safe or the slot is not usable; nothing was written:", file=sys.stderr)
+        for problem in e.problems[:10]:
+            print(f"  - {problem}", file=sys.stderr)
         sys.exit(1)
-
-    if target not in cfg.sections():
-        sys.exit(f"[{target}] does not exist in the file. Save that profile slot once in Afterburner.")
-    if template:
-        cfg.replace_items(target, cfg.items(template))
-    elif any(v == "" for k, v in cfg.items(target) if k in ("PowerLimit", "FanMode", "Format")):
-        sys.exit(f"[{target}] is empty. Pass --template (e.g. --template 3) to copy power "
-                 "and fan settings from another profile.")
-    cfg.set_curve(target, new)
-    cfg.set(target, "CoreClkBoost", str(curve.core_clk_boost(cfg, args.offset, args.cap)))
-    if args.mem is not None:
-        cfg.set(target, "MemClkBoost", str(round(args.mem * 1000)))
+    new, stock_section = staged.curve, staged.stock_section
+    stock = cfg.curve(stock_section)
 
     s = curve.summarize(new, stock)
     print(f"[{target}] factory base: [{stock_section}]  offset {args.offset:+.0f} MHz"
@@ -177,6 +167,15 @@ def cmd_monitor(args) -> None:
         print(f"  {r}")
 
 
+def cmd_guide(args) -> None:
+    from .guide import Console, Guide, RealBackend, session_path
+
+    try:
+        Guide(Console(), RealBackend(), session_path(), seconds=args.seconds).run(restart=args.restart)
+    except (KeyboardInterrupt, EOFError):
+        print("\nStopped. Progress is saved; run 'gputune guide' to continue.")
+
+
 def cmd_compare(args) -> None:
     c = bench.compare(args.a, args.b, args.noise)
     print(f"A: mean {c.mean_a:.0f} ({len(args.a)} runs)   B: mean {c.mean_b:.0f} ({len(args.b)} runs)")
@@ -186,16 +185,11 @@ def cmd_compare(args) -> None:
 
 
 DOUBLE_CLICK_GUIDE = """
-gputune is a command-line tool: it runs inside a terminal, not by double-clicking.
+Double-clicking gputune.exe always opens the guide, and it remembers where you left off.
+For the other commands (info, show, monitor, compare...), open a terminal in this folder:
+click the File Explorer address bar, type  powershell , press Enter, then run  .\\gputune.exe --help
 
-  1. Open the folder that contains gputune.exe in File Explorer.
-  2. Click the address bar, type  powershell  and press Enter.
-  3. Run, for example:
-       .\\gputune.exe info        (see your Afterburner profiles)
-       .\\gputune.exe --help      (all commands)
-
-New to undervolting? Read the guide first:
-  https://github.com/farevoir/gputune/blob/main/docs/fundamentals.md
+Basics: https://github.com/farevoir/gputune/blob/main/docs/fundamentals.md
 """
 
 
@@ -262,6 +256,11 @@ def main(argv: list[str] | None = None) -> None:
     m.add_argument("-v", "--verbose", action="store_true")
     m.set_defaults(func=cmd_monitor)
 
+    g = sub.add_parser("guide", help="step-by-step tuning assistant (start here)")
+    g.add_argument("--seconds", type=float, default=120, help="how long to log each benchmark run")
+    g.add_argument("--restart", action="store_true", help="ignore the saved session and start over")
+    g.set_defaults(func=cmd_guide)
+
     c = sub.add_parser("compare", help="is the difference between two profiles real or noise?")
     c.add_argument("--a", type=float, nargs="+", required=True, help="scores of profile A")
     c.add_argument("--b", type=float, nargs="+", required=True, help="scores of profile B")
@@ -269,12 +268,14 @@ def main(argv: list[str] | None = None) -> None:
     c.set_defaults(func=cmd_compare)
 
     if (sys.argv[1:] if argv is None else argv) == []:
-        p.print_usage()
         if launched_by_double_click():
+            # Regular users double-click the .exe: take them straight into the guide.
+            cmd_guide(argparse.Namespace(seconds=120, restart=False))
             print(DOUBLE_CLICK_GUIDE)
             input("Press Enter to close...")
         else:
-            print("Run 'gputune --help' to see every command.")
+            p.print_usage()
+            print("New here? Run 'gputune guide'. All commands: 'gputune --help'.")
         return
 
     args = p.parse_args(argv)

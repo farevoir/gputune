@@ -44,8 +44,10 @@ Requirements: Windows, an NVIDIA GPU and MSI Afterburner 4.6.6.
 
 1. Download `gputune.exe` from the [latest release](https://github.com/farevoir/gputune/releases/latest).
    No Python needed.
-2. Put it in a folder, click the Explorer address bar, type `powershell` and press Enter.
-3. Run `.\gputune.exe info`.
+2. **Double-click it.** The step-by-step guide opens (see below) and remembers where you left off.
+
+For the other commands, open a terminal in that folder (click the Explorer address bar, type
+`powershell`, press Enter) and run `.\gputune.exe --help`.
 
 The executable is not code-signed, so Windows SmartScreen may warn the first time
 (*More info → Run anyway*). Each release ships a `gputune.exe.sha256` checksum so you can verify
@@ -61,7 +63,28 @@ python -m venv .venv
 .\.venv\Scripts\gputune --help
 ```
 
-## Usage
+## The guide: tuning without being an expert (and without AI)
+
+```powershell
+gputune guide        # or just double-click gputune.exe
+```
+
+You run the benchmark and the stability tests; the guide does the rest, one step at a time:
+
+1. **Survey**: finds your GPU, Afterburner and profiles, and picks the starting points for your model.
+2. **Baseline**: logs the GPU while you run a benchmark and asks for 3 scores.
+3. **One change at a time**: proposes a single change and tells you *why*, based on what it measured
+   ("your card hits its power limit at 293 W, so more MHz at the same voltage can help").
+   You confirm, it applies it with a backup.
+4. **Measure**: 3 more scores; the change is kept only if it is a **real** improvement, not noise.
+   A crash or driver reset rolls back automatically.
+5. **Stops on its own** when the last steps stop giving measurable gains.
+6. **Stability checklist** (VRAM, 3D load, game); a failure steps back to safer settings.
+
+Every rule is deterministic and tested (`src/gputune/rules.py`), and every explanation points to
+[`docs/fundamentals.md`](docs/fundamentals.md). Close it any time: progress is saved.
+
+## All commands
 
 ```powershell
 gputune info                                   # summary of every profile
