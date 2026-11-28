@@ -1,6 +1,9 @@
 # Builds dist\gputune.exe (single file). Run from the repository root:
 #   .\packaging\build_exe.ps1
-# PyInstaller logs to stderr, so success is judged by the exit code, not by stderr output.
+# PyInstaller logs to stderr. Windows PowerShell turns native stderr into errors, and GitHub
+# Actions runs steps with $ErrorActionPreference = 'Stop', so this script sets 'Continue' and
+# judges success by the exit code only.
+$ErrorActionPreference = 'Continue'
 $root = Split-Path $PSScriptRoot -Parent
 Push-Location $root
 try {
