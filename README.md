@@ -1,0 +1,91 @@
+# gputune
+
+**Guided, evidence-based undervolting and overclocking for NVIDIA GPUs on Windows**, on top of MSI Afterburner.
+
+*[Leer en español](README.es.md)*
+
+gputune is for regular users who want a cooler, quieter or faster graphics card without becoming
+overclocking experts. It takes care of the error-prone parts (editing the curve, backups, applying,
+measuring) and backs every decision with a measurement on **your** card or a cited source.
+Use it on its own or together with [Claude Code](https://claude.com/claude-code), which can walk you
+through the whole process with the included skill.
+
+> **Status: alpha (v0.1).** The `.cfg` format was verified with **Afterburner 4.6.6** and an
+> **RTX 5070 Ti**. On other cards start with `info`, `show` and `--dry-run`, and please contribute
+> your `.cfg` as a fixture (see *Contributing*).
+
+## New to this? Start here
+
+Read [`docs/fundamentals.md`](docs/fundamentals.md) (10 minutes): what the voltage-frequency curve
+is, why undervolting can make a card *faster*, what is safe, and how to tell a real improvement
+from noise.
+
+## Why gputune
+
+Tuning a curve by hand is easy to get wrong and hard to measure well:
+
+- **Noise misleads.** The same profile scored 7377 and 7263 in 3DMark Steel Nomad. `gputune compare`
+  tells you whether a difference is real or noise.
+- **The limiter depends on the workload.** In OCCT the card hit its 300 W limit; in Steel Nomad it drew
+  275 W and the curve was the limit. `gputune monitor` measures it instead of assuming it.
+- **Writing the `.cfg` has traps**: Afterburner rewrites it on exit, flattened points use a fake base,
+  it needs admin rights. gputune wraps all of it with validation and automatic backups.
+
+Result on the reference card (RTX 5070 Ti, 300 W): Steel Nomad from ~7200 to **7500**, and an
+efficient daily profile at ~255 W. Details in [`docs/fundamentals.md`](docs/fundamentals.md#7-reference-data-rtx-5070-ti-300-w-limit).
+
+## Install
+
+Requirements: Windows, an NVIDIA GPU, MSI Afterburner 4.6.6, Python 3.10+.
+
+```powershell
+git clone https://github.com/farevoir/gputune
+cd gputune
+python -m venv .venv
+.\.venv\Scripts\pip install -e ".[dev]"
+.\.venv\Scripts\gputune --help
+```
+
+## Usage
+
+```powershell
+gputune info                                   # summary of every profile
+gputune show 3                                 # curve of profile 3 (mV -> MHz, offset)
+gputune build --to 4 --offset 437 --cap 3045 --mem 3000 --dry-run   # preview
+gputune build --to 4 --offset 437 --cap 3045 --mem 3000             # stage
+gputune apply --profile 4                      # backup + UAC + relaunch Afterburner
+gputune monitor --seconds 120                  # log during a benchmark
+gputune compare --a 7213 7233 7220 --b 7448 7469 7500               # real or noise?
+gputune restore <backup.cfg>                   # roll back
+```
+
+`build` starts from the factory curve (the first profile with every offset at 0), adds the offset
+and, with `--cap`, flattens it at that clock (undervolt). It never writes a curve that fails
+validation: monotonic, offset ≤ +600 MHz, ≤ 3300 MHz, original voltages.
+
+### With Claude Code
+
+Copy `skills/gpu-tuning` to `%USERPROFILE%\.claude\skills\` and ask Claude, for example,
+*"help me undervolt my GPU"*. The skill follows baseline → one change → measure → stability,
+using gputune for every step and explaining each change in plain words.
+
+## Safety
+
+Within NVIDIA's limits, undervolting and overclocking do not damage the card, but an unstable setting
+can crash games or reset the driver. gputune backs up before every change
+(`Documents\gputune-backups`) and validates every curve. Use at your own risk.
+
+## Contributing
+
+Most valuable right now: **fixtures from other cards**. In Afterburner, save a factory profile
+(Reset + save) and one with a flattened curve, then contribute the `.cfg` from `Profiles\VEN_10DE…`
+in `tests/fixtures/`. Format: [`docs/afterburner-cfg.md`](docs/afterburner-cfg.md).
+Next steps: [`ROADMAP.md`](ROADMAP.md).
+
+```powershell
+.\.venv\Scripts\python -m pytest
+```
+
+## License
+
+MIT

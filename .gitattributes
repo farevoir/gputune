@@ -1,0 +1,3 @@
+* text=auto
+# Real Afterburner files: keep their exact bytes (CRLF) so round-trip tests stay meaningful.
+tests/fixtures/*.cfg binary
